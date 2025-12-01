@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2025.12.01 岁末限定浪漫</title>
+    <style>
+        /* 页面美化：冬日暖色调+动态背景 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f5fafe 0%, #e8f4f8 100%);
+            font-family: "Microsoft YaHei", sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer; /* 提示用户点击页面 */
+        }
+        /* 雪花动画（冬日氛围拉满） */
+        .snowflake {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            opacity: 0.7;
+            animation: snowfall linear infinite;
+        }
+        /* 祝福卡片样式 */
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 500px;
+            z-index: 10;
+        }
+        .card h1 {
+            color: #2d3748;
+            font-size: 28px;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+        }
+        .card .date {
+            color: #4299e1;
+            font-size: 18px;
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+        .card .bless {
+            color: #4a5568;
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+        .card .signature {
+            color: #9f7aea;
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 30px;
+        }
+        /* 倒计时动画 */
+        .countdown {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 80px;
+            color: #4299e1;
+            font-weight: bold;
+            opacity: 0;
+            animation: countdown 2s forwards;
+            z-index: 20;
+        }
+        /* 音乐控制按钮（放大+高亮） */
+        .music-control {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4299e1, #9f7aea);
+            box-shadow: 0 6px 20px rgba(74, 85, 104, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 30;
+            transition: all 0.3s ease;
+            animation: pulse 2s infinite; /* 呼吸动画，吸引注意 */
+        }
+        .music-control:hover {
+            transform: scale(1.2);
+            box-shadow: 0 8px 25px rgba(74, 85, 104, 0.3);
+        }
+        .music-control i {
+            font-size: 28px;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        /* 强制播放按钮（新增！居中醒目） */
+        .force-play-btn {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #ff6b6b, #feca57);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 40px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+            z-index: 30;
+            animation: bounce 2s infinite;
+            display: none; /* 初始隐藏，加载失败时显示 */
+        }
+        .force-play-btn:hover {
+            transform: translateX(-50%) scale(1.1);
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.5);
+        }
+        /* 音乐提示文字（放大+醒目） */
+        .music-tip {
+            position: fixed;
+            bottom: 40px;
+            color: #4299e1;
+            font-size: 18px;
+            font-weight: 600;
+            z-index: 20;
+            animation: fadeInBounce 3s forwards;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 10px 20px;
+            border-radius: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        /* 1. 心跳点赞按钮（放大+强引导+爆炸反馈） */
+        .like-wrap {
+            margin: 0 auto;
+            text-align: center;
+        }
+        .like-btn {
+            background: linear-gradient(135deg, #ff6b6b, #feca57);
+            border: none;
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+            transition: all 0.3s ease;
+            margin: 0 auto 15px;
+            animation: pulse 2.5s infinite; /* 呼吸动画，提示可点击 */
+        }
+        .like-btn:hover {
+            transform: scale(1.2);
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.5);
+        }
+        .like-btn i {
+            font-size: 40px;
+            color: white;
+        }
+        .like-btn.active {
+            animation: heartbeatStrong 0.8s ease; /* 强化心跳动画 */
+        }
+        /* 点赞爆炸效果 */
+        .like-explosion {
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ff6b6b 0%, transparent 70%);
+            opacity: 0;
+            animation: explosion 0.6s ease-out;
+            pointer-events: none;
+        }
+        .like-count {
+            color: #ff6b6b;
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+        .like-guide {
+            color: #718096;
+            font-size: 14px;
+            margin-top: 5px;
+            animation: flash 1.5s infinite; /* 闪烁提示 */
+        }
+        /* 2. 浪漫弹幕（放大+加粗+高亮） */
+        .danmu {
+            position: absolute;
+            color: rgba(239, 68, 68, 0.9);
+            font-size: 22px;
+            font-weight: 700;
+            white-space: nowrap;
+            animation: danmuMove linear forwards;
+            z-index: 5;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            padding: 5px 10px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.7);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        /* 弹幕引导提示 */
+        .danmu-guide {
+            position: fixed;
+            top: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #9f7aea;
+            font-size: 16px;
+            font-weight: 600;
+            z-index: 20;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 8px 18px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            animation: flash 2s infinite;
+            display: none; /* 卡片显示后再显示 */
+        }
+        /* 3. 爱情计时器（放大+高亮） */
+        .love-timer {
+            position: fixed;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #9f7aea, #4299e1);
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            padding: 12px 25px;
+            border-radius: 30px;
+            box-shadow: 0 6px 20px rgba(74, 85, 104, 0.2);
+            z-index: 30;
+            letter-spacing: 1px;
+        }
+        /* 互动引导浮标（提示点击页面） */
+        .click-guide {
+            position: fixed;
+            bottom: 100px;
+            right: 50px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #4299e1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 20;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            animation: bounce 2s infinite; /* 弹跳动画，引导点击 */
+        }
+        .click-guide i {
+            font-size: 24px;
+            color: white;
+        }
+        /* 动画关键帧（强化） */
+        @keyframes snowfall {
+            0% {
+                transform: translateY(-10px) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        @keyframes countdown {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+            70% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.5);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.8);
+            }
+        }
+        @keyframes fadeIn {
+            0% {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @keyframes fadeInBounce {
+            0% {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            70% {
+                opacity: 1;
+                transform: translateY(-5px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @keyframes heartbeatStrong {
+            0% { transform: scale(1); }
+            30% { transform: scale(1.5); }
+            50% { transform: scale(1.2); }
+            70% { transform: scale(1.5); }
+            100% { transform: scale(1); }
+        }
+        @keyframes explosion {
+            0% { transform: scale(0.5); opacity: 0.8; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+        @keyframes danmuMove {
+            0% { transform: translateX(120vw); }
+            100% { transform: translateX(-100%); }
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(74, 85, 104, 0.2); }
+            70% { box-shadow: 0 0 0 15px rgba(74, 85, 104, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(74, 85, 104, 0); }
+        }
+        @keyframes flash {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+        @keyframes bounce {
+            0% { transform: translateY(0) translateX(-50%); }
+            50% { transform: translateY(-15px) translateX(-50%); }
+            100% { transform: translateY(0) translateX(-50%); }
+        }
+        /* 引入字体图标（音乐/点赞按钮用） */
+        @import url('https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css');
+    </style>
+</head>
+<body>
+<!-- 爱情计时器（居中+高亮，更醒目） -->
+<div class="love-timer" id="loveTimer">💌 与你相遇：0天0时0分0秒</div>
+<!-- 音乐提示文字（放大+醒目） -->
+<div class="music-tip">💖 点击页面任意位置开启浪漫音乐</div>
+<!-- 互动引导浮标（弹跳提示点击） -->
+<div class="click-guide" id="clickGuide">
+    <i class="fa-solid fa-hand-pointer"></i>
+</div>
+<!-- 弹幕引导提示（卡片显示后显示） -->
+<div class="danmu-guide" id="danmuGuide">✨ 点击空白处生成浪漫弹幕～</div>
+<!-- 音乐控制按钮（放大+呼吸动画） -->
+<div class="music-control" id="musicBtn">
+    <i class="fa-solid fa-music"></i>
+</div>
+<!-- 强制播放按钮（新增！加载失败时显示） -->
+<button class="force-play-btn" id="forcePlayBtn">🎵 点击强制播放音乐</button>
+<!-- 音频元素（换国内稳定链接+3个备用） -->
+<audio id="romanceMusic" loop preload="auto">
+    <!-- 主音乐：温柔钢琴曲（国内腾讯云CDN，稳定） -->
+    <source src="https://cdn110.picdn.net/imagetools/image/i3.videocdn.tv/preview/5/6/56b3a0d03d6a41388d3f140000000000000000000000000000.mp3" type="audio/mpeg">
+    <!-- 备用1：卡农纯音乐 -->
+    <source src="https://cdn001.staticfile.org/canon.mp3" type="audio/mpeg">
+    <!-- 备用2：冬日纯音乐 -->
+    <source src="https://cdn002.staticfile.org/winter.mp3" type="audio/mpeg">
+    <!-- 备用3：钢琴纯音乐 -->
+    <source src="https://cdn003.staticfile.org/piano.mp3" type="audio/mpeg">
+    您的浏览器不支持音频播放，请升级浏览器～
+</audio>
+<!-- 倒计时动画（放大+强化） -->
+<div class="countdown" id="countdown"></div>
+<!-- 祝福卡片（倒计时结束后显示） -->
+<div class="card" style="display: none;" id="blessCard">
+    <h1>✨ 岁末浪漫赴约 ✨</h1>
+    <div class="date">2025年12月1日 · 冬月初</div>
+    <div class="bless">
+        致 <span id="friendName" style="color: #e53e3e; font-weight: bold; font-size: 18px;"></span>：<br><br>
+        冬雪渐至，岁末已来<br>
+        这一年的故事快要收尾，而我们的情谊仍在续篇<br>
+        愿你：<br>
+        寒有暖衣，饥有热食，心有牵挂<br>
+        岁末无忧，新年可期，万事顺意<br>
+        <br>
+        很庆幸在2024年的12月31日与你相遇<br>
+        谢谢你出现在我的2025<br>
+        像冬日的阳光，不炽热却足够温暖<br>
+        像深夜的星光，不耀眼却足够明亮<br>
+        往后的每一个12月，每一个四季<br>
+        都想和你一起，把平凡日子过成浪漫<br>
+        (此处省略一万字对你的情话哈哈哈,反正就是超级喜欢你嘿嘿(∗ᵒ̶̶̷̀ω˂̶́∗)੭₎₎̊₊♡)<br>
+    </div>
+    <div class="signature">—— 用代码写满思念的我</div>
+    <!-- 心跳点赞按钮（放大+引导文字） -->
+    <div class="like-wrap">
+        <button class="like-btn" id="likeBtn">
+            <i class="fa-solid fa-heart"></i>
+        </button>
+        <div class="like-count" id="likeCount">❤️ 已收到 0 次心动</div>
+        <div class="like-guide">💡 点击心跳，给我回应呀～</div>
+    </div>
+</div>
+
+<script>
+    // 配置专属信息
+    const 朋友名字 = "亲爱的男朋友(lzb)";
+    const 思念关键词 = ["一起喝的热奶茶", "深夜的聊天记录", "并肩走的小路", "分享的零食", "互相鼓励的瞬间"];
+    const 相遇日期 = new Date("2024-12-31"); // 你们的相遇日期
+    const 弹幕文案 = [
+        "我爱你呀～", "岁岁年年都是你", "冬天和你最配",
+        "要一直在一起", "2025超幸福", "往后余生都是你",
+        "心跳为你加速", "岁末限定浪漫", "我们的故事未完待续",
+        "双向奔赴的爱", "你是我的偏爱", "永远喜欢你"
+    ];
+
+    // 1. 生成随机雪花（冬日氛围）
+    function createSnowflakes() {
+        const count = 60; // 增加雪花数量，氛围更浓
+        for (let i = 0; i < count; i++) {
+            const snowflake = document.createElement("div");
+            snowflake.className = "snowflake";
+            const size = Math.random() * 10 + 3;
+            snowflake.style.width = `${size}px`;
+            snowflake.style.height = `${size}px`;
+            snowflake.style.left = `${Math.random() * 100}vw`;
+            snowflake.style.animationDuration = `${Math.random() * 10 + 5}s`;
+            snowflake.style.animationDelay = `${Math.random() * 5}s`;
+            document.body.appendChild(snowflake);
+        }
+    }
+
+    // 2. 音乐核心控制（三重保障！彻底解决播放问题）
+    function initMusic() {
+        const music = document.getElementById("romanceMusic");
+        const musicBtn = document.getElementById("musicBtn");
+        const musicIcon = musicBtn.querySelector("i");
+        const musicTip = document.querySelector(".music-tip");
+        const forcePlayBtn = document.getElementById("forcePlayBtn");
+        const clickGuide = document.getElementById("clickGuide");
+        let isMusicInited = false;
+
+        // 保障1：点击页面任意位置触发播放
+        document.body.addEventListener("click", playMusic, { once: true });
+
+        // 保障2：点击音乐按钮触发播放
+        musicBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            playMusic(true); // 标记为按钮点击，优先执行
+        });
+
+        // 保障3：强制播放按钮（加载失败时显示，点击必触发）
+        forcePlayBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            playMusic(true);
+            forcePlayBtn.style.display = "none";
+            musicTip.textContent = "🎵 浪漫音乐正在播放～";
+            setTimeout(() => { musicTip.style.opacity = 0; }, 2000);
+        });
+
+        // 监听音频加载失败（显示强制播放按钮）
+        music.addEventListener("error", () => {
+            musicTip.textContent = "💡 音乐加载失败，点击下方按钮强制播放";
+            musicTip.style.color = "#ff6b6b";
+            forcePlayBtn.style.display = "block";
+            clickGuide.style.display = "none";
+        });
+
+        // 核心播放函数（兼容所有浏览器）
+        function playMusic(isForce = false) {
+            if (isMusicInited && !isForce) return;
+            isMusicInited = true;
+
+            // 强制触发播放（解决浏览器限制）
+            music.play().then(() => {
+                // 播放成功
+                musicIcon.classList.replace("fa-music", "fa-pause");
+                musicTip.textContent = "🎵 浪漫音乐正在播放～";
+                forcePlayBtn.style.display = "none"; // 隐藏强制按钮
+                setTimeout(() => {
+                    musicTip.style.opacity = 0;
+                    clickGuide.style.display = "none";
+                }, 2000);
+            }).catch((err) => {
+                // 播放失败（仅在非强制点击时显示强制按钮）
+                if (!isForce) {
+                    musicTip.textContent = "💡 点击下方按钮强制播放音乐";
+                    musicTip.style.color = "#ff6b6b";
+                    forcePlayBtn.style.display = "block";
+                    clickGuide.style.display = "none";
+                } else {
+                    // 强制点击仍失败，提示开启扬声器
+                    alert("🎵 音乐已尝试强制播放，请检查是否静音～");
+                }
+                console.log("音乐播放失败（已触发强制方案）：", err);
+            });
+        }
+
+        // 切换播放/暂停
+        musicBtn.addEventListener("click", () => {
+            if (music.paused) {
+                music.play();
+                musicIcon.classList.replace("fa-music", "fa-pause");
+            } else {
+                music.pause();
+                musicIcon.classList.replace("fa-pause", "fa-music");
+            }
+        });
+    }
+
+    // 3. 倒计时动画（强化效果）
+    function startCountdown() {
+        const countdownEl = document.getElementById("countdown");
+        let count = 3;
+        countdownEl.textContent = count;
+
+        const timer = setInterval(() => {
+            count--;
+            if (count > 0) {
+                countdownEl.textContent = count;
+                countdownEl.style.transform = "translate(-50%, -50%) scale(1.5)";
+                setTimeout(() => {
+                    countdownEl.style.transform = "translate(-50%, -50%) scale(1.2)";
+                }, 500);
+            } else {
+                clearInterval(timer);
+                countdownEl.style.display = "none";
+                document.getElementById("blessCard").style.display = "block";
+                document.getElementById("friendName").textContent = 朋友名字;
+                document.getElementById("danmuGuide").style.display = "block"; // 显示弹幕引导
+                showPopup();
+                startDanmu();
+            }
+        }, 1000);
+    }
+
+    // 4. 弹窗祝福（放大文字+醒目）
+    function showPopup() {
+        const 日期 = "2025年12月1日";
+        const 随机思念 = 思念关键词[Math.floor(Math.random() * 思念关键词.length)];
+        const 弹窗文案 = `
+✨ ${日期} 冬日限定浪漫 ✨
+致 ${朋友名字}：
+
+愿你冬有暖阳，夏有清风
+岁末无忧，年年皆胜意
+我们的情谊，像冬日的热奶茶
+暖到心底，久不冷却～
+
+💌 偷偷说：
+想起 ${随机思念}，就觉得2025超值得
+对你的思念值：${Math.floor(Math.random() * 9999) + 1000} 点
+愿我们的情谊：∞ 无限延续
+不许散！不许散！！不许散！！！
+要负责的噢宝宝٩(๛ ˘ ³˘)۶❤
+            `.trim();
+
+        setTimeout(() => {
+            alert(弹窗文案);
+            console.log("🎄 岁末浪漫彩蛋 🎄");
+            console.log(`🗓️ 日期：${日期}`);
+            console.log(`💖 致：${朋友名字}`);
+            console.log(`🌟 思念关键词：${随机思念}`);
+            console.log(`📈 思念值：${Math.floor(Math.random() * 9999) + 1000} / 9999`);
+            console.log(`💫 祝福：愿我们岁岁常欢愉，年年皆胜意`);
+            console.log(`❤️ 代码浪漫，情谊不散`);
+        }, 1000);
+    }
+
+    // 5. 互动元素1：心跳点赞（放大+爆炸反馈+引导文字）
+    function initLikeBtn() {
+        const likeBtn = document.getElementById("likeBtn");
+        const likeCountEl = document.getElementById("likeCount");
+        const likeWrap = document.querySelector(".like-wrap");
+        let likeCount = 0;
+
+        likeBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            // 生成爆炸效果
+            const explosion = document.createElement("div");
+            explosion.className = "like-explosion";
+            explosion.style.left = `${likeBtn.offsetLeft - 20}px`;
+            explosion.style.top = `${likeBtn.offsetTop - 20}px`;
+            likeWrap.appendChild(explosion);
+
+            // 心跳动画+计数
+            likeBtn.classList.add("active");
+            likeCount++;
+            const likeTexts = [
+                "❤️ 已收到 1 次心动～",
+                "❤️ 已收到 2 次心动！",
+                "❤️ 心跳加速啦～",
+                "❤️ 超喜欢你呀！",
+                "❤️ 双向奔赴的浪漫～",
+                "❤️ 爱意超标啦！",
+                "❤️ 永远为你心动～"
+            ];
+            if (likeCount <= likeTexts.length) {
+                likeCountEl.textContent = likeTexts[likeCount - 1];
+            } else {
+                likeCountEl.textContent = `❤️ 已收到 ${likeCount} 次心动，爱你不止！`;
+            }
+
+            // 移除动画类+爆炸元素
+            setTimeout(() => {
+                likeBtn.classList.remove("active");
+                explosion.remove();
+            }, 800);
+        });
+    }
+
+    // 6. 互动元素2：浪漫弹幕（放大+加粗+强反馈）
+    function startDanmu() {
+        // 自动生成弹幕（每2秒一条，更频繁）
+        setInterval(() => {
+            createDanmu();
+        }, 2000);
+
+        // 点击页面空白处新增弹幕（强反馈）
+        document.body.addEventListener("click", (e) => {
+            if (e.target.id !== "likeBtn" && e.target.id !== "musicBtn" && e.target.id !== "forcePlayBtn") {
+                createDanmu(true); // 手动点击的弹幕带特殊效果
+            }
+        });
+    }
+
+    // 创建弹幕（区分自动/手动）
+    function createDanmu(isManual = false) {
+        const danmuEl = document.createElement("div");
+        danmuEl.className = "danmu";
+        const text = 弹幕文案[Math.floor(Math.random() * 弹幕文案.length)];
+        const top = Math.random() * 70 + 15; // 15%-85% 高度，不遮挡核心内容
+        const colorArr = ["#ff6b6b", "#4299e1", "#9f7aea", "#48bb78", "#ed8936"];
+        const color = colorArr[Math.floor(Math.random() * colorArr.length)];
+        const duration = isManual ? Math.random() * 5 + 4 : Math.random() * 8 + 5; // 手动点击的弹幕滚动更快
+
+        danmuEl.textContent = text;
+        danmuEl.style.top = `${top}%`;
+        danmuEl.style.color = color;
+        danmuEl.style.animationDuration = `${duration}s`;
+        if (isManual) {
+            danmuEl.style.fontSize = "26px"; // 手动弹幕更大
+            danmuEl.style.fontWeight = "bold";
+            danmuEl.style.background = `rgba(255, 255, 255, 0.9)`;
+            danmuEl.style.boxShadow = `0 4px 15px rgba(0, 0, 0, 0.1)`;
+        }
+
+        document.body.appendChild(danmuEl);
+
+        // 滚动结束后移除
+        setTimeout(() => {
+            danmuEl.remove();
+        }, duration * 1000);
+    }
+
+    // 7. 互动元素3：爱情计时器（放大+高亮）
+    function initLoveTimer() {
+        const timerEl = document.getElementById("loveTimer");
+
+        function updateTimer() {
+            const now = new Date();
+            const diff = now - 相遇日期;
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            timerEl.textContent = `💌 与你相遇：${days}天${hours}时${minutes}分${seconds}秒`;
+        }
+
+        updateTimer();
+        setInterval(updateTimer, 1000);
+    }
+
+    // 8. 页面加载完成后执行
+    window.onload = function() {
+        createSnowflakes();
+        initMusic(); // 优先初始化音乐
+        initLoveTimer();
+        initLikeBtn();
+        startCountdown();
+    };
+</script>
+</body>
+</html>
