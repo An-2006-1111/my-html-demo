@@ -79,70 +79,6 @@
             animation: countdown 2s forwards;
             z-index: 20;
         }
-        /* 音乐控制按钮（放大+高亮） */
-        .music-control {
-            position: fixed;
-            top: 30px;
-            right: 30px;
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #4299e1, #9f7aea);
-            box-shadow: 0 6px 20px rgba(74, 85, 104, 0.2);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            z-index: 30;
-            transition: all 0.3s ease;
-            animation: pulse 2s infinite; /* 呼吸动画，吸引注意 */
-        }
-        .music-control:hover {
-            transform: scale(1.2);
-            box-shadow: 0 8px 25px rgba(74, 85, 104, 0.3);
-        }
-        .music-control i {
-            font-size: 28px;
-            color: white;
-            transition: all 0.3s ease;
-        }
-        /* 强制播放按钮（新增！居中醒目） */
-        .force-play-btn {
-            position: fixed;
-            bottom: 100px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: linear-gradient(135deg, #ff6b6b, #feca57);
-            color: white;
-            border: none;
-            padding: 15px 30px;
-            border-radius: 40px;
-            font-size: 18px;
-            font-weight: 600;
-            cursor: pointer;
-            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
-            z-index: 30;
-            animation: bounce 2s infinite;
-            display: none; /* 初始隐藏，加载失败时显示 */
-        }
-        .force-play-btn:hover {
-            transform: translateX(-50%) scale(1.1);
-            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.5);
-        }
-        /* 音乐提示文字（放大+醒目） */
-        .music-tip {
-            position: fixed;
-            bottom: 40px;
-            color: #4299e1;
-            font-size: 18px;
-            font-weight: 600;
-            z-index: 20;
-            animation: fadeInBounce 3s forwards;
-            background: rgba(255, 255, 255, 0.8);
-            padding: 10px 20px;
-            border-radius: 30px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-        }
         /* 1. 心跳点赞按钮（放大+强引导+爆炸反馈） */
         .like-wrap {
             margin: 0 auto;
@@ -296,16 +232,6 @@
                 transform: translate(-50%, -50%) scale(0.8);
             }
         }
-        @keyframes fadeIn {
-            0% {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            100% {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
         @keyframes fadeInBounce {
             0% {
                 opacity: 0;
@@ -346,43 +272,23 @@
             100% { opacity: 0.6; }
         }
         @keyframes bounce {
-            0% { transform: translateY(0) translateX(-50%); }
-            50% { transform: translateY(-15px) translateX(-50%); }
-            100% { transform: translateY(0) translateX(-50%); }
+            0% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0); }
         }
-        /* 引入字体图标（音乐/点赞按钮用） */
+        /* 引入字体图标（点赞/引导用） */
         @import url('https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css');
     </style>
 </head>
 <body>
 <!-- 爱情计时器（居中+高亮，更醒目） -->
 <div class="love-timer" id="loveTimer">💌 与你相遇：0天0时0分0秒</div>
-<!-- 音乐提示文字（放大+醒目） -->
-<div class="music-tip">💖 点击页面任意位置开启浪漫音乐</div>
 <!-- 互动引导浮标（弹跳提示点击） -->
 <div class="click-guide" id="clickGuide">
     <i class="fa-solid fa-hand-pointer"></i>
 </div>
 <!-- 弹幕引导提示（卡片显示后显示） -->
 <div class="danmu-guide" id="danmuGuide">✨ 点击空白处生成浪漫弹幕～</div>
-<!-- 音乐控制按钮（放大+呼吸动画） -->
-<div class="music-control" id="musicBtn">
-    <i class="fa-solid fa-music"></i>
-</div>
-<!-- 强制播放按钮（新增！加载失败时显示） -->
-<button class="force-play-btn" id="forcePlayBtn">🎵 点击强制播放音乐</button>
-<!-- 音频元素（换国内稳定链接+3个备用） -->
-<audio id="romanceMusic" loop preload="auto">
-    <!-- 主音乐：温柔钢琴曲（国内腾讯云CDN，稳定） -->
-    <source src="https://cdn110.picdn.net/imagetools/image/i3.videocdn.tv/preview/5/6/56b3a0d03d6a41388d3f140000000000000000000000000000.mp3" type="audio/mpeg">
-    <!-- 备用1：卡农纯音乐 -->
-    <source src="https://cdn001.staticfile.org/canon.mp3" type="audio/mpeg">
-    <!-- 备用2：冬日纯音乐 -->
-    <source src="https://cdn002.staticfile.org/winter.mp3" type="audio/mpeg">
-    <!-- 备用3：钢琴纯音乐 -->
-    <source src="https://cdn003.staticfile.org/piano.mp3" type="audio/mpeg">
-    您的浏览器不支持音频播放，请升级浏览器～
-</audio>
 <!-- 倒计时动画（放大+强化） -->
 <div class="countdown" id="countdown"></div>
 <!-- 祝福卡片（倒计时结束后显示） -->
@@ -403,7 +309,7 @@
         像深夜的星光，不耀眼却足够明亮<br>
         往后的每一个12月，每一个四季<br>
         都想和你一起，把平凡日子过成浪漫<br>
-        (此处省略一万字对你的情话哈哈哈,反正就是超级喜欢你嘿嘿(∗ᵒ̶̶̷̀ω˂̶́∗)੭₎₎̊₊♡)<br>
+        (此处省略一万字对你的情话哈哈哈,反正就是超级喜欢你(∗ᵒ̶̶̷̀ω˂̶́∗)੭₎₎̊₊♡)<br>
     </div>
     <div class="signature">—— 用代码写满思念的我</div>
     <!-- 心跳点赞按钮（放大+引导文字） -->
@@ -444,85 +350,7 @@
         }
     }
 
-    // 2. 音乐核心控制（三重保障！彻底解决播放问题）
-    function initMusic() {
-        const music = document.getElementById("romanceMusic");
-        const musicBtn = document.getElementById("musicBtn");
-        const musicIcon = musicBtn.querySelector("i");
-        const musicTip = document.querySelector(".music-tip");
-        const forcePlayBtn = document.getElementById("forcePlayBtn");
-        const clickGuide = document.getElementById("clickGuide");
-        let isMusicInited = false;
-
-        // 保障1：点击页面任意位置触发播放
-        document.body.addEventListener("click", playMusic, { once: true });
-
-        // 保障2：点击音乐按钮触发播放
-        musicBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            playMusic(true); // 标记为按钮点击，优先执行
-        });
-
-        // 保障3：强制播放按钮（加载失败时显示，点击必触发）
-        forcePlayBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            playMusic(true);
-            forcePlayBtn.style.display = "none";
-            musicTip.textContent = "🎵 浪漫音乐正在播放～";
-            setTimeout(() => { musicTip.style.opacity = 0; }, 2000);
-        });
-
-        // 监听音频加载失败（显示强制播放按钮）
-        music.addEventListener("error", () => {
-            musicTip.textContent = "💡 音乐加载失败，点击下方按钮强制播放";
-            musicTip.style.color = "#ff6b6b";
-            forcePlayBtn.style.display = "block";
-            clickGuide.style.display = "none";
-        });
-
-        // 核心播放函数（兼容所有浏览器）
-        function playMusic(isForce = false) {
-            if (isMusicInited && !isForce) return;
-            isMusicInited = true;
-
-            // 强制触发播放（解决浏览器限制）
-            music.play().then(() => {
-                // 播放成功
-                musicIcon.classList.replace("fa-music", "fa-pause");
-                musicTip.textContent = "🎵 浪漫音乐正在播放～";
-                forcePlayBtn.style.display = "none"; // 隐藏强制按钮
-                setTimeout(() => {
-                    musicTip.style.opacity = 0;
-                    clickGuide.style.display = "none";
-                }, 2000);
-            }).catch((err) => {
-                // 播放失败（仅在非强制点击时显示强制按钮）
-                if (!isForce) {
-                    musicTip.textContent = "💡 点击下方按钮强制播放音乐";
-                    musicTip.style.color = "#ff6b6b";
-                    forcePlayBtn.style.display = "block";
-                    clickGuide.style.display = "none";
-                } else {
-                    // 强制点击仍失败，提示开启扬声器
-                    alert("🎵 音乐已尝试强制播放，请检查是否静音～");
-                }
-                console.log("音乐播放失败（已触发强制方案）：", err);
-            });
-        }
-
-        // 切换播放/暂停
-        musicBtn.addEventListener("click", () => {
-            if (music.paused) {
-                music.play();
-                musicIcon.classList.replace("fa-music", "fa-pause");
-            } else {
-                music.pause();
-                musicIcon.classList.replace("fa-pause", "fa-music");
-            }
-        });
-    }
-
-    // 3. 倒计时动画（强化效果）
+    // 2. 倒计时动画（强化效果）
     function startCountdown() {
         const countdownEl = document.getElementById("countdown");
         let count = 3;
@@ -544,11 +372,14 @@
                 document.getElementById("danmuGuide").style.display = "block"; // 显示弹幕引导
                 showPopup();
                 startDanmu();
+                setTimeout(() => {
+                    document.getElementById("clickGuide").style.display = "none"; // 隐藏引导浮标
+                }, 3000);
             }
         }, 1000);
     }
 
-    // 4. 弹窗祝福（放大文字+醒目）
+    // 3. 弹窗祝福（放大文字+醒目）
     function showPopup() {
         const 日期 = "2025年12月1日";
         const 随机思念 = 思念关键词[Math.floor(Math.random() * 思念关键词.length)];
@@ -565,8 +396,7 @@
 想起 ${随机思念}，就觉得2025超值得
 对你的思念值：${Math.floor(Math.random() * 9999) + 1000} 点
 愿我们的情谊：∞ 无限延续
-不许散！不许散！！不许散！！！
-要负责的噢宝宝٩(๛ ˘ ³˘)۶❤
+不许散不许散不许散！！！
             `.trim();
 
         setTimeout(() => {
@@ -581,7 +411,7 @@
         }, 1000);
     }
 
-    // 5. 互动元素1：心跳点赞（放大+爆炸反馈+引导文字）
+    // 4. 互动元素1：心跳点赞（放大+爆炸反馈+引导文字）
     function initLikeBtn() {
         const likeBtn = document.getElementById("likeBtn");
         const likeCountEl = document.getElementById("likeCount");
@@ -623,7 +453,7 @@
         });
     }
 
-    // 6. 互动元素2：浪漫弹幕（放大+加粗+强反馈）
+    // 5. 互动元素2：浪漫弹幕（放大+加粗+强反馈）
     function startDanmu() {
         // 自动生成弹幕（每2秒一条，更频繁）
         setInterval(() => {
@@ -632,7 +462,7 @@
 
         // 点击页面空白处新增弹幕（强反馈）
         document.body.addEventListener("click", (e) => {
-            if (e.target.id !== "likeBtn" && e.target.id !== "musicBtn" && e.target.id !== "forcePlayBtn") {
+            if (e.target.id !== "likeBtn") {
                 createDanmu(true); // 手动点击的弹幕带特殊效果
             }
         });
@@ -667,7 +497,7 @@
         }, duration * 1000);
     }
 
-    // 7. 互动元素3：爱情计时器（放大+高亮）
+    // 6. 互动元素3：爱情计时器（放大+高亮）
     function initLoveTimer() {
         const timerEl = document.getElementById("loveTimer");
 
@@ -686,10 +516,9 @@
         setInterval(updateTimer, 1000);
     }
 
-    // 8. 页面加载完成后执行
+    // 7. 页面加载完成后执行
     window.onload = function() {
         createSnowflakes();
-        initMusic(); // 优先初始化音乐
         initLoveTimer();
         initLikeBtn();
         startCountdown();
